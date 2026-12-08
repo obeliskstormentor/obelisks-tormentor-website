@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import DustParticles from "../components/DustParticles"
 import Lightbox from "../components/Lightbox"
 import Reveal from "../components/Reveal"
@@ -30,19 +30,90 @@ const videos = [
   { id: "Wy6SohitLSM", title: "Live at Metal Blora Bersatu #11" },
 ]
 
-// Next video, shown before it is public: the thumbnail, darkened, with the premiere date.
-// Deliberately not a link. Once it premieres, move it into `videos` with its YouTube id.
-const upcoming = {
+// The featured video sits at the very top of the page (/media#dualitas), because the band
+// sends people straight here. Before it premieres: the thumbnail, darkened, with the date,
+// deliberately not a link. Once `youtubeId` is filled in AND the premiere time has passed,
+// the same slot turns into the player with a "Watch on YouTube" button underneath.
+const featured = {
   title: "Dualitas (Official Lyric Video)",
   thumb: "/images/thumbnail-dualitas-lyric-video.jpg",
   date: "13.12.2026",
   dateLong: "13 December 2026",
+  premiere: "2026-12-13T00:00:00+07:00", // set to the exact YouTube premiere time once known
+  youtubeId: "", // the premiere's video id
 }
 
 const allImages = [...artworkImages, ...liveImages]
 
+function FeaturedVideo() {
+  const released = featured.youtubeId !== "" && Date.now() >= Date.parse(featured.premiere)
+  return (
+    <>
+      <p className="text-xs uppercase tracking-[0.35em] text-gold">
+        {released ? "Out now" : "Premiere"} &middot; Official lyric video
+      </p>
+      {released ? (
+        <div className="mt-4 aspect-video w-full border border-gold/40 bg-charcoal">
+          <iframe
+            className="h-full w-full"
+            src={`https://www.youtube-nocookie.com/embed/${featured.youtubeId}`}
+            title={featured.title}
+            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
+        </div>
+      ) : (
+        <div
+          className="relative mt-4 aspect-video w-full cursor-default select-none overflow-hidden border border-gold/40 bg-charcoal"
+          aria-label={`${featured.title}, premieres ${featured.dateLong}`}
+        >
+          <img
+            src={featured.thumb}
+            alt=""
+            className="h-full w-full object-cover opacity-35 blur-[1px] grayscale-[35%]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/40" />
+          {/* on wide screens sit over the artwork, clear of the title baked into the thumbnail */}
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-center sm:left-[52%]">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full border border-gold/50 sm:h-20 sm:w-20">
+              <svg viewBox="0 0 24 24" className="ml-1 h-6 w-6 fill-gold/50 sm:h-8 sm:w-8" aria-hidden="true">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </div>
+            <p className="mt-5 text-xs uppercase tracking-[0.35em] text-gold sm:text-sm">Coming soon</p>
+            <p className="mt-2 text-2xl tracking-[0.2em] text-parchment sm:text-4xl">{featured.date}</p>
+          </div>
+        </div>
+      )}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-parchment-dim">
+          {featured.title}
+          {released ? "" : ` · premieres ${featured.dateLong} on YouTube`}
+        </p>
+        {released && (
+          <a
+            href={`https://www.youtube.com/watch?v=${featured.youtubeId}`}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="inline-block border border-gold/60 px-6 py-2.5 text-sm uppercase tracking-[0.2em] hover:bg-gold/10 hover:text-gold"
+          >
+            Watch on YouTube
+          </a>
+        )}
+      </div>
+    </>
+  )
+}
+
 export default function Media() {
   const [active, setActive] = useState<number | null>(null)
+
+  // React renders after the browser tried the #anchor, so jump to it once the page exists
+  useEffect(() => {
+    if (window.location.hash) {
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView()
+    }
+  }, [])
 
   return (
     <section className="relative overflow-hidden px-6 py-20 sm:px-8">
@@ -52,6 +123,12 @@ export default function Media() {
           <h1 className="text-3xl sm:text-4xl">Media</h1>
           <p className="mt-4 max-w-xl text-parchment-dim">Artwork and photography from the archive.</p>
         </Reveal>
+
+        <section id="dualitas" className="mt-12 scroll-mt-28">
+          <Reveal delay={20}>
+            <FeaturedVideo />
+          </Reveal>
+        </section>
 
         <Reveal delay={40}>
           <h2 className="mt-14 text-xl uppercase tracking-widest text-sand">Artwork</h2>
@@ -115,34 +192,7 @@ export default function Media() {
         <Reveal delay={40}>
           <h2 className="mt-16 text-xl uppercase tracking-widest text-sand">Videos</h2>
         </Reveal>
-        <Reveal className="mt-6">
-          <div
-            className="relative aspect-video w-full cursor-default select-none overflow-hidden border border-gold/40 bg-charcoal"
-            aria-label={`${upcoming.title}, premieres ${upcoming.dateLong}`}
-          >
-            <img
-              src={upcoming.thumb}
-              alt=""
-              loading="lazy"
-              className="h-full w-full object-cover opacity-35 blur-[1px] grayscale-[35%]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/40" />
-            {/* on wide screens sit over the artwork, clear of the title baked into the thumbnail */}
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-center sm:left-[52%]">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full border border-gold/50 sm:h-20 sm:w-20">
-                <svg viewBox="0 0 24 24" className="ml-1 h-6 w-6 fill-gold/50 sm:h-8 sm:w-8" aria-hidden="true">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              </div>
-              <p className="mt-5 text-xs uppercase tracking-[0.35em] text-gold sm:text-sm">Coming soon</p>
-              <p className="mt-2 text-2xl tracking-[0.2em] text-parchment sm:text-4xl">{upcoming.date}</p>
-            </div>
-          </div>
-          <p className="mt-2 text-sm text-parchment-dim">
-            {upcoming.title} &middot; premieres {upcoming.dateLong} on YouTube
-          </p>
-        </Reveal>
-        <div className="mt-10 grid gap-6 sm:grid-cols-3">
+        <div className="mt-6 grid gap-6 sm:grid-cols-3">
           {videos.map((v, i) => (
             <Reveal key={v.id} delay={i * 60}>
               <div className="aspect-video w-full border border-stone/60 bg-charcoal">
