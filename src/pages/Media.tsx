@@ -74,14 +74,14 @@ function FeaturedVideo() {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/40" />
           {/* on wide screens sit over the artwork, clear of the title baked into the thumbnail */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-center sm:left-[52%]">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full border border-gold/50 sm:h-20 sm:w-20">
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-center sm:left-[56%]">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full border border-gold/50">
               <svg viewBox="0 0 24 24" className="ml-1 h-6 w-6 fill-gold/50 sm:h-8 sm:w-8" aria-hidden="true">
                 <path d="M8 5v14l11-7z" />
               </svg>
             </div>
             <p className="mt-5 text-xs uppercase tracking-[0.35em] text-gold sm:text-sm">Coming soon</p>
-            <p className="mt-2 text-2xl tracking-[0.2em] text-parchment sm:text-4xl">{featured.date}</p>
+            <p className="mt-2 text-2xl tracking-[0.18em] text-parchment">{featured.date}</p>
           </div>
         </div>
       )}
@@ -124,7 +124,7 @@ export default function Media() {
           <p className="mt-4 max-w-xl text-parchment-dim">Artwork and photography from the archive.</p>
         </Reveal>
 
-        <section id="dualitas" className="mt-12 scroll-mt-28">
+        <section id="dualitas" className="mx-auto mt-12 w-full scroll-mt-28 sm:w-2/3">
           <Reveal delay={20}>
             <FeaturedVideo />
           </Reveal>
