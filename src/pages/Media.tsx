@@ -39,14 +39,23 @@ const featured = {
   thumb: "/images/thumbnail-dualitas-lyric-video.jpg",
   date: "13.12.2026",
   dateLong: "13 December 2026",
-  premiere: "2026-12-13T00:00:00+07:00", // set to the exact YouTube premiere time once known
-  youtubeId: "", // the premiere's video id
+  premiere: "2026-12-13T10:00:00+07:00", // YouTube premiere, 13 Dec 2026 10:00 WIB
+  youtubeId: "s1inCE3t-Bw", // https://youtu.be/s1inCE3t-Bw
 }
 
 const allImages = [...artworkImages, ...liveImages]
 
 function FeaturedVideo() {
-  const released = featured.youtubeId !== "" && Date.now() >= Date.parse(featured.premiere)
+  const at = Date.parse(featured.premiere)
+  const [now, setNow] = useState(() => Date.now())
+  // someone who has the page open at 10:00 sees it switch without reloading
+  useEffect(() => {
+    const ms = at - Date.now()
+    if (ms <= 0 || ms > 2_000_000_000) return
+    const id = window.setTimeout(() => setNow(Date.now()), ms + 1000)
+    return () => window.clearTimeout(id)
+  }, [at])
+  const released = featured.youtubeId !== "" && now >= at
   return (
     <>
       <p className="text-xs uppercase tracking-[0.35em] text-gold">
