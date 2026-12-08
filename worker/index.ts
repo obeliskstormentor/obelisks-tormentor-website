@@ -210,9 +210,42 @@ async function stream(req: Request, env: Env, key: string) {
   return new Response(bytes, { status: 200, headers })
 }
 
+/**
+ * Link previews (WhatsApp, Instagram, Facebook, X) read the og:/twitter: tags of the HTML they
+ * fetch, and never run the page's JavaScript. Every path of this single-page site returns the
+ * same index.html, so pages that are shared on their own get their tags swapped here.
+ * Only the path reaches the server (a #fragment never does), so /media#dualitas matches /media.
+ */
+const SITE = "https://obelisks-tormentor-website.obeliskstormentordc666.workers.dev"
+const PREVIEWS: Record<string, { title: string; description: string; image: string }> = {
+  "/media": {
+    title: "DUALITAS · Official Lyric Video · OBELISK'S TORMENTOR",
+    description: "The official lyric video for Dualitas, the opener of Forged Beyond Death. Premieres 13.12.2026, 10:00 WIB.",
+    image: `${SITE}/images/og-dualitas-lyric-video.jpg`,
+  },
+}
+
+async function withPreview(req: Request, env: Env, path: string): Promise<Response> {
+  const res = await env.ASSETS.fetch(req)
+  const p = PREVIEWS[path]
+  if (!p || !(res.headers.get("Content-Type") || "").includes("text/html")) return res
+  const set = (content: string) => ({ element(e: Element) { e.setAttribute("content", content) } })
+  return new HTMLRewriter()
+    .on('meta[property="og:title"]', set(p.title))
+    .on('meta[name="twitter:title"]', set(p.title))
+    .on('meta[property="og:description"]', set(p.description))
+    .on('meta[name="twitter:description"]', set(p.description))
+    .on('meta[property="og:image"]', set(p.image))
+    .on('meta[name="twitter:image"]', set(p.image))
+    .on('meta[property="og:url"]', set(SITE + path))
+    .transform(res)
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url)
+    const path = url.pathname.replace(/\/+$/, "") || "/"
+    if (PREVIEWS[path]) return withPreview(req, env, path)
 
     if (url.pathname.startsWith("/api/listening/") && !configured(env)) {
       return json({ error: "not configured" }, 503)
