@@ -221,7 +221,7 @@ const PREVIEWS: Record<string, { title: string; description: string; image: stri
   "/media": {
     title: "DUALITAS · Official Lyric Video · OBELISK'S TORMENTOR",
     description: "The official lyric video for Dualitas, the opener of Forged Beyond Death. Premieres 13.12.2026, 10:00 WIB.",
-    image: `${SITE}/images/og-dualitas-lyric-video.jpg`,
+    image: `${SITE}/images/og-forged-beyond-death-cover.jpg`,
   },
 }
 
